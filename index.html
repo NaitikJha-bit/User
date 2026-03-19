@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">      
+<head>      
+<meta charset="UTF-8">      
+<title>Sona 99 | Elite Collection</title>      
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">      
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">      
+<style>      
+    :root[data-theme="dark"] { --p: #fcd34d; --p-dark: #fbbf24; --bg: #0a0a0c; --s: #16161a; --t: #f8fafc; --b: rgba(255,255,255,0.08); --glass: rgba(10, 10, 12, 0.8); --shadow: 0 20px 40px rgba(0,0,0,0.6); }    
+    :root[data-theme="light"] { --p: #2563eb; --p-dark: #1d4ed8; --bg: #f3f4f6; --s: #ffffff; --t: #0f172a; --b: rgba(0,0,0,0.06); --glass: rgba(255,255,255,0.8); --shadow: 0 20px 40px rgba(0,0,0,0.05); }    
+    
+    * { margin:0; padding:0; box-sizing:border-box; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }      
+    body { background: var(--bg); color: var(--t); padding-bottom: 120px; overflow-x: hidden; transition: background 0.4s ease; line-height: 1.6; }    
+    
+    /* Splash Screen Styling */
+    #splash-overlay { position: fixed; inset: 0; background: #000; z-index: 10000; display: flex; align-items: center; justify-content: center; transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; }
+    #splash-overlay video { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Animations */
+    @keyframes fadeInScale { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    
+    .glass-header { position: sticky; top:0; z-index:1000; background: var(--glass); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); padding: 18px 24px; border-bottom: 1px solid var(--b); display: flex; justify-content: space-between; align-items: center; }    
+    .logo { font-size: 22px; font-weight: 800; color: var(--p); letter-spacing: -1px; text-transform: uppercase; }    
+    
+    .toast { position: fixed; top: 30px; left: 50%; transform: translateX(-50%) translateY(-120px); background: var(--p); color: #000; padding: 16px 32px; border-radius: 100px; font-weight: 700; z-index: 5000; transition: 0.6s cubic-bezier(0.23, 1, 0.32, 1); box-shadow: 0 15px 30px rgba(0,0,0,0.2); font-size: 14px; }    
+    .toast.show { transform: translateX(-50%) translateY(0); }    
+    
+    .search-bar { margin: 20px; background: var(--s); padding: 16px 24px; border-radius: 24px; border: 1px solid var(--b); display: flex; gap: 12px; box-shadow: var(--shadow); transition: 0.3s; }    
+    .search-bar:focus-within { border-color: var(--p); transform: translateY(-2px); }
+    .search-bar input { background: transparent; border:none; outline:none; color: var(--t); flex:1; font-weight: 500; font-size: 15px; }    
+    
+    .cat-bar { display: flex; gap: 12px; overflow-x: auto; padding: 0 24px 24px; scrollbar-width: none; }  
+    .cat-pill { background: var(--s); border: 1px solid var(--b); padding: 10px 24px; border-radius: 100px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: 0.3s; color: var(--t); opacity: 0.6; }  
+    .cat-pill.active { background: var(--p); color: #000; border-color: var(--p); opacity: 1; transform: scale(1.05); }  
+    
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 20px; }    
+    .card { background: var(--s); border-radius: 28px; padding: 12px; position: relative; border: 1px solid var(--b); transition: 0.3s; animation: fadeInScale 0.5s ease backwards; }    
+    .card:active { transform: scale(0.97); }
+    .card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 20px; margin-bottom: 12px; background: #222; }    
+    
+    .wish-icon { position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.3); backdrop-filter: blur(10px); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; transition: 0.3s; border: 1px solid rgba(255,255,255,0.1); }
+    .wish-icon.active { background: #ff4757; color: white; border-color: transparent; }
+
+    .price-tag { color: var(--p); font-weight: 800; font-size: 16px; margin-top: 4px; display: block; }  
+    .product-name { font-weight: 600; font-size: 13px; color: var(--t); opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }  
+    
+    .add-btn { width: 100%; border: none; background: var(--b); color: var(--t); padding: 12px; border-radius: 16px; margin-top: 12px; font-weight: 700; cursor: pointer; font-size: 11px; text-transform: uppercase; transition: 0.3s; }  
+    .add-btn:active { background: var(--p); color: #000; transform: translateY(2px); }  
+    
+    .nav { position: fixed; bottom: 25px; left: 15px; right: 15px; background: var(--glass); backdrop-filter: blur(30px); display: flex; justify-content: space-around; padding: 12px; border-radius: 28px; border: 1px solid var(--b); z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }    
+    .nav-link { color: #94a3b8; text-decoration: none; font-size: 9px; text-align: center; flex: 1; font-weight: 600; transition: 0.3s; }    
+    .nav-link.active { color: var(--p); transform: translateY(-5px); }    
+    .nav-link span { font-size: 22px; display: block; margin-bottom: 2px; }    
+    
+    .full-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 3000; display: none; align-items: flex-end; backdrop-filter: blur(4px); }    
+    .sheet { background: var(--bg); width: 100%; max-height: 92vh; border-radius: 40px 40px 0 0; padding: 30px; overflow-y: auto; border-top: 1px solid var(--b); animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }    
+    
+    .handle { width: 40px; height: 5px; background: var(--b); border-radius: 10px; margin: -10px auto 25px; }  
+    .btn-main { background: linear-gradient(135deg, var(--p), var(--p-dark)); color: #000; border: none; padding: 20px; border-radius: 22px; font-weight: 800; width: 100%; margin-top: 15px; font-size: 15px; cursor: pointer; transition: 0.3s; box-shadow: 0 10px 20px rgba(252, 211, 77, 0.2); }    
+    .btn-main:active { transform: scale(0.98); }
+
+    .input-field { width: 100%; background: var(--s); border: 1px solid var(--b); padding: 16px; border-radius: 18px; color: var(--t); margin-bottom: 12px; outline: none; font-size: 14px; transition: 0.3s; }  
+    .input-field:focus { border-color: var(--p); }
+    
+    .page { display: none; animation: fadeInScale 0.4s ease-out; }    
+    .page.active { display: block; }  
+    .order-card { background: var(--s); padding: 20px; border-radius: 24px; margin-bottom: 16px; border: 1px solid var(--b); }
+    .qty-btn { background: var(--b); border:none; color:var(--t); width:32px; height:32px; border-radius:10px; font-weight:800; cursor:pointer; }
+</style>      
+</head>      
+<body>      
+    <!-- START ANIMATION OVERLAY -->
+    <div id="splash-overlay">
+        <video id="intro-vid" autoplay muted playsinline>
+            <source src="animation.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <div class="toast" id="toast">Added to Collection ✨</div>    
+    
+    <header class="glass-header">      
+        <div class="logo">Sona99</div>      
+        <div style="display:flex; gap:18px; align-items:center;">    
+            <div id="user-status" onclick="handleAuthClick()" style="font-size: 11px; font-weight: 800; color: var(--p); cursor:pointer; background: var(--b); padding: 8px 16px; border-radius: 100px;">LOGIN</div>    
+            <div onclick="toggleTheme()" id="theme-icon" style="font-size: 20px; cursor:pointer; opacity: 0.8;">🌙</div>    
+        </div>    
+    </header>    
+
+    <div id="p-home" class="page active"> 
+        <div class="search-bar">  
+            <span style="opacity:0.5">🔍</span>  
+            <input id="searchInput" placeholder="Search the collection..." oninput="filterProducts()">  
+        </div>    
+        <div class="cat-bar" id="category-bar"></div>  
+        <div class="grid" id="main-grid"></div> 
+    </div>    
+
+    <div id="p-wish" class="page"> 
+        <h2 style="padding: 24px 24px 10px;">Your Favorites</h2> 
+        <div class="grid" id="wish-grid"></div> 
+    </div>    
+    
+    <div id="p-cart" class="page" style="padding:24px;">    
+        <h2 style="margin-bottom:24px;">Bag</h2> 
+        <div id="cart-list"></div> 
+        <div id="checkout-summary"></div>    
+        <button class="btn-main" onclick="openCheckout()">PROCEED TO CHECKOUT</button>    
+    </div>    
+
+    <div id="p-orders" class="page" style="padding:24px;"> <h2 style="margin-bottom:24px;">My Orders</h2> <div id="order-history"></div> </div>    
+
+    <div id="p-chat" class="page" style="padding:24px;">
+        <h2 style="margin-bottom:24px;">DM Owner</h2>
+        <div class="order-card" style="background: var(--b);">
+            <p style="font-size: 13px; opacity: 0.7; margin-bottom: 15px;">Have a question about a product or order? Message us directly.</p>
+            <textarea id="chat-msg" class="input-field" style="height: 150px;" placeholder="Type your message here..."></textarea>
+            <button class="btn-main" onclick="sendMessage()">SEND MESSAGE</button>
+        </div>
+    </div>
+
+    <nav class="nav">    
+        <div class="nav-link active" onclick="nav('p-home', this)"><span>🏠</span>Home</div>    
+        <div class="nav-link" onclick="nav('p-wish', this)"><span>❤️</span>Wish</div>    
+        <div class="nav-link" onclick="nav('p-cart', this)"><span>🛍️</span>Cart</div>    
+        <div class="nav-link" onclick="nav('p-orders', this)"><span>✨</span>Orders</div>    
+        <div class="nav-link" onclick="nav('p-chat', this)"><span>💬</span>Chat</div>
+    </nav>    
+
+    <!-- MODALS -->  
+    <div id="view-modal" class="full-modal" onclick="closeModals()"> <div class="sheet" onclick="event.stopPropagation()"> <div class="handle"></div> <div id="view-content"></div> </div> </div>    
+
+    <div id="checkout-modal" class="full-modal" onclick="closeModals()">    
+        <div class="sheet" onclick="event.stopPropagation()">  
+            <div class="handle"></div>  
+            <h2 style="margin-bottom:24px; font-weight: 800;">Shipping Details</h2>    
+            <input type="text" id="ship-name" class="input-field" placeholder="Full Name (Required)">    
+            <input type="tel" id="ship-phone" class="input-field" placeholder="Phone Number (Required)">    
+            <textarea id="ship-addr" class="input-field" style="height: 120px;" placeholder="Full Delivery Address..."></textarea>    
+            <div id="final-summary"></div>    
+            <button class="btn-main" onclick="confirmOrder()">PLACE ORDER (COD)</button>    
+        </div>  
+    </div>
+
+    <div id="auth-modal" class="full-modal" onclick="closeModals()">
+        <div class="sheet" onclick="event.stopPropagation()">
+            <div class="handle"></div>
+            <h2 id="auth-title">Welcome Back</h2>
+            <br>
+            <input type="email" id="auth-email" class="input-field" placeholder="Email Address">
+            <input type="password" id="auth-pass" class="input-field" placeholder="Password">
+            <button class="btn-main" id="auth-btn" onclick="processAuth()">CONTINUE</button>
+            <div onclick="toggleAuthMode()" style="text-align:center; margin-top:20px; opacity:0.7; cursor:pointer;" id="auth-toggle-btn">New here? Create account</div>
+        </div>
+    </div>
+
+<script type="module">      
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";      
+import { getFirestore, collection, onSnapshot, addDoc, query, where, doc, deleteDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";      
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";    
+    
+const firebaseConfig = { apiKey: "AIzaSyCEPPUhxYYwB25fL7X348UAIfB2cZLHiQ4", authDomain: "sona99store-3c646.firebaseapp.com", projectId: "sona99store-3c646", storageBucket: "sona99store-3c646.firebasestorage.app", messagingSenderId: "425120637810", appId: "1:425120637810:web:37a7b77bb3aaaaac2c73eb" };    
+const app = initializeApp(firebaseConfig); const db = getFirestore(app); const auth = getAuth(app);    
+    
+let currentUser = null, allProducts = [], cart = [], wishlist = [], activeCat = "All", isLoginMode = true;    
+
+// SPLASH SCREEN LOGIC
+const introVid = document.getElementById('intro-vid');
+const splash = document.getElementById('splash-overlay');
+const closeSplash = () => {
+    splash.style.opacity = '0';
+    setTimeout(() => splash.style.display = 'none', 800);
+};
+introVid.onended = closeSplash;
+setTimeout(closeSplash, 4000); // Failsafe: closes after 4s even if video lags
+
+onAuthStateChanged(auth, user => {    
+    currentUser = user;    
+    document.getElementById('user-status').innerText = user ? user.email.split('@')[0].toUpperCase() : 'LOGIN';    
+    if(user) { syncWishlist(); loadOrders(); closeModals(); } else { wishlist = []; }
+    filterProducts();
+});    
+
+window.nav = (id, el) => {    
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));    
+    document.getElementById(id).classList.add('active');    
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));    
+    el.classList.add('active');    
+    if(id === 'p-wish') renderWishlist();  
+    if(id === 'p-cart') updateCart();
+};    
+
+window.handleAuthClick = () => { if(currentUser) { if(confirm("Logout?")) signOut(auth); } else { document.getElementById('auth-modal').style.display = 'flex'; } };
+window.toggleAuthMode = () => { isLoginMode = !isLoginMode; document.getElementById('auth-title').innerText = isLoginMode ? "Welcome Back" : "Join the Elite"; document.getElementById('auth-toggle-btn').innerText = isLoginMode ? "New here? Create account" : "Already have an account? Login"; };
+window.processAuth = async () => {
+    const e = document.getElementById('auth-email').value, p = document.getElementById('auth-pass').value;
+    try { isLoginMode ? await signInWithEmailAndPassword(auth, e, p) : await createUserWithEmailAndPassword(auth, e, p); } catch(err) { alert(err.message); }
+};
+
+onSnapshot(collection(db, "products"), snap => {    
+    allProducts = []; snap.forEach(d => allProducts.push({id: d.id, ...d.data()}));    
+    renderCategories(); filterProducts();    
+});    
+  
+function renderCategories() {  
+    const cats = ["All", ...new Set(allProducts.map(p => p.category))];  
+    let h = ""; cats.forEach(c => h += `<div class="cat-pill ${activeCat === c ? 'active' : ''}" onclick="setCat('${c}')">${c}</div>`);  
+    document.getElementById('category-bar').innerHTML = h;  
+}  
+
+window.setCat = (c) => { activeCat = c; renderCategories(); filterProducts(); };  
+window.filterProducts = () => {  
+    const q = document.getElementById('searchInput').value.toLowerCase();  
+    const filtered = allProducts.filter(p => (activeCat === "All" || p.category === activeCat) && p.name.toLowerCase().includes(q));  
+    renderHome(filtered);  
+};  
+
+function renderHome(data) {    
+    let h = "";    
+    data.forEach((p, index) => {    
+        const isWish = wishlist.includes(p.id);
+        h += `<div class="card" style="animation-delay: ${index * 0.05}s">
+                <div class="wish-icon ${isWish ? 'active' : ''}" onclick="toggleWish('${p.id}')">❤️</div>
+                <img src="${p.image}" onclick="view('${p.id}')">
+                <div class="product-name">${p.name}</div>
+                <div class="price-tag">₹${p.price}</div>
+                <button class="add-btn" onclick="addToCart('${p.id}')">Add to bag</button>
+              </div>`;    
+    });    
+    document.getElementById('main-grid').innerHTML = h || "<p style='grid-column:1/3; text-align:center; padding:80px; opacity:0.3;'>No items found.</p>";    
+}    
+
+window.toggleWish = async (id) => {
+    if(!currentUser) return handleAuthClick();
+    const wishDoc = doc(db, `users/${currentUser.uid}/wishlist`, id);
+    if(wishlist.includes(id)) {
+        await deleteDoc(wishDoc);
+        showToast("Removed from wishlist");
+    } else {
+        await setDoc(wishDoc, { addedAt: new Date() });
+        showToast("Added to wishlist ❤️");
+    }
+};
+
+function renderWishlist() {
+    const data = allProducts.filter(p => wishlist.includes(p.id));
+    let h = "";
+    data.forEach(p => {
+        h += `<div class="card">
+                <div class="wish-icon active" onclick="toggleWish('${p.id}')">❤️</div>
+                <img src="${p.image}" onclick="view('${p.id}')">
+                <div class="product-name">${p.name}</div>
+                <div class="price-tag">₹${p.price}</div>
+                <button class="add-btn" onclick="addToCart('${p.id}')">Add to bag</button>
+              </div>`;
+    });
+    document.getElementById('wish-grid').innerHTML = h || "<div style='grid-column:1/3; text-align:center; padding:80px; opacity:0.3;'>Wishlist is empty</div>";
+}
+
+window.addToCart = (id) => {    
+    const p = allProducts.find(x => x.id === id);    
+    const item = cart.find(i => i.id === id);    
+    if(item) item.qty++; else cart.push({...p, qty: 1});    
+    updateCart(); showToast("Added to Collection ✨");
+};  
+
+window.updateQty = (id, delta) => {
+    const item = cart.find(i => i.id === id);
+    if(item) { item.qty += delta; if(item.qty < 1) cart = cart.filter(i => i.id !== id); updateCart(); }
+};
+
+function updateCart() {  
+    let h = "", total = 0;  
+    cart.forEach(item => {  
+        total += Number(item.price) * item.qty;  
+        h += `<div style="display:flex; gap:18px; margin-bottom:18px; background:var(--s); padding:18px; border-radius:24px; border: 1px solid var(--b); align-items:center;">  
+                <img src="${item.image}" style="width:70px; height:70px; border-radius:18px; object-fit:cover;">  
+                <div style="flex:1"><div style="font-weight:700; font-size:15px; margin-bottom:4px;">${item.name}</div><div style="display:flex; align-items:center; gap:12px;"><button class="qty-btn" onclick="updateQty('${item.id}', -1)">-</button><span style="font-weight:800;">${item.qty}</span><button class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button></div></div>  
+                <div style="color:var(--p); font-weight:800;">₹${item.price * item.qty}</div></div>`;  
+    });  
+    document.getElementById('cart-list').innerHTML = h || "<p style='text-align:center; opacity:0.4; padding:40px;'>Bag is empty.</p>";  
+    const summ = `<div style="display:flex; justify-content:space-between; font-weight:800; font-size:20px; padding: 10px 0;"><span>Total</span><span style="color:var(--p)">₹${total}</span></div>`;  
+    document.getElementById('checkout-summary').innerHTML = cart.length ? summ : "";  
+    document.getElementById('final-summary').innerHTML = summ;  
+}  
+
+window.confirmOrder = async () => {  
+    const nm = document.getElementById('ship-name').value, ph = document.getElementById('ship-phone').value, ad = document.getElementById('ship-addr').value;  
+    if(!nm || !ph || !ad) return alert("All fields are mandatory!");  
+    const total = cart.reduce((s,i) => s + (Number(i.price)*i.qty), 0);  
+    await addDoc(collection(db, "orders"), { userEmail: currentUser.email, customerName: nm, customerPhone: ph, address: ad, items: cart, total, status: "Pending", date: new Date().toLocaleString() });  
+    cart = []; updateCart(); closeModals(); alert("Order Placed! 🚀");  
+};  
+
+window.sendMessage = async () => {
+    if(!currentUser) return handleAuthClick();
+    const msg = document.getElementById('chat-msg').value;
+    if(!msg) return alert("Type something!");
+    await addDoc(collection(db, "messages"), { user: currentUser.email, message: msg, date: new Date().toLocaleString() });
+    document.getElementById('chat-msg').value = "";
+    showToast("Message Sent! 📩");
+};
+
+window.view = (id) => {   
+    const p = allProducts.find(x => x.id === id);   
+    document.getElementById('view-modal').style.display = 'flex';   
+    document.getElementById('view-content').innerHTML = `<img src="${p.image}" style="width:100%; border-radius:32px;"><h2 style="margin-top:24px;">${p.name}</h2><div style="font-size:28px; color:var(--p); font-weight:800; margin-bottom:32px;">₹${p.price}</div><button class="btn-main" onclick="addToCart('${p.id}'); closeModals();">ADD TO BAG</button>`;   
+};  
+
+window.openCheckout = () => { if(!currentUser) return handleAuthClick(); if(cart.length === 0) return alert("Bag is empty"); document.getElementById('checkout-modal').style.display = 'flex'; };
+window.closeModals = () => { document.querySelectorAll('.full-modal').forEach(m => m.style.display='none'); };
+function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
+
+function syncWishlist() { 
+    onSnapshot(collection(db, `users/${currentUser.uid}/wishlist`), snap => { 
+        wishlist = []; 
+        snap.forEach(d => wishlist.push(d.id)); 
+        filterProducts(); 
+        if(document.getElementById('p-wish').classList.contains('active')) renderWishlist();
+    }); 
+}
+
+function loadOrders() {   
+    const q = query(collection(db, "orders"), where("userEmail", "==", currentUser.email));   
+    onSnapshot(q, snap => {   
+        let h = ""; snap.forEach(d => {   
+            const o = d.data();   
+            h += `<div class="order-card"><div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="font-size:10px; opacity:0.5;">ORD-${d.id.slice(-6).toUpperCase()}</span><span style="color:var(--p); font-weight:800; font-size:10px; background:var(--b); padding:4px 10px; border-radius:100px;">${o.status.toUpperCase()}</span></div><div style="font-weight:800; font-size:18px;">₹${o.total}</div><div style="font-size:11px; opacity:0.4;">${o.date}</div></div>`;   
+        });   
+        document.getElementById('order-history').innerHTML = h || "<p style='text-align:center; padding:40px; opacity:0.4;'>No orders yet.</p>";   
+    });   
+}  
+
+window.toggleTheme = () => { const isDark = document.documentElement.getAttribute('data-theme') === 'dark'; document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark'); document.getElementById('theme-icon').innerText = isDark ? '☀️' : '🌙'; };
+</script>      
+</body>      
+</html>
